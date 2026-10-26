@@ -38,7 +38,8 @@ def main():
     random.seed(args.seed)
 
     dist_util.setup_dist(devices=args.devices)
-    logger.configure()
+    logger.configure(dir=args.output_dir)  # text/csv logs alongside the output,
+                                            # not a stray ./results/ in the CWD
 
     os.makedirs(args.output_dir, exist_ok=True)
 
