@@ -60,7 +60,19 @@ Regional SSIM is a masked SSIM: the 7×7×7 SSIM map of the whole volume, averag
 
 ### External validation on PROSTATEx (346 studies)
 
-With gland-referenced intensity normalization at inference, ResWFM had the highest PSNR and SSIM in the whole gland and both zones (WG: 28.83 dB and 0.696), and WFM had the highest whole-volume PSNR (23.50 dB). Without normalization, ResWFM reached only 17.34 dB and 0.391 in the whole gland. See [`docs/PROSTATEX.md`](docs/PROSTATEX.md) for the full table, the preprocessing and the study list.
+Mean values. "Normalization" is the gland-referenced intensity normalization applied at inference (`--gland_norm=True`).
+
+| Method | WV PSNR | WV SSIM | WG PSNR | WG SSIM | TZ PSNR | TZ SSIM | PZ PSNR | PZ SSIM | WG MAE |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pix2Pix | 22.37 | 0.777 | 24.27 | 0.454 | 23.77 | 0.432 | 26.12 | 0.503 | 0.051 |
+| DCE-Diff | 22.21 | 0.690 | 22.29 | 0.315 | 21.61 | 0.284 | 24.52 | 0.383 | 0.061 |
+| T1C-RFlow | 19.84 | 0.716 | 15.91 | 0.284 | 15.07 | 0.258 | 18.78 | 0.334 | 0.132 |
+| AAD-DCE | 16.76 | 0.622 | 15.47 | 0.334 | 15.26 | 0.332 | 15.99 | 0.338 | 0.162 |
+| WFM | **23.50** | 0.803 | 22.49 | 0.460 | 21.87 | 0.441 | 24.30 | 0.499 | 0.063 |
+| ResWFM (with normalization) | 21.29 | **0.861** | **28.83** | **0.696** | **28.37** | **0.679** | **30.48** | **0.733** | **0.033** |
+| ResWFM (without normalization) | 20.80 | 0.756 | 17.34 | 0.391 | 16.57 | 0.371 | 19.59 | 0.426 | 0.126 |
+
+With gland-referenced intensity normalization at inference, ResWFM had the highest PSNR and SSIM in the whole gland and both zones (WG: 28.83 dB and 0.696), and WFM had the highest whole-volume PSNR (23.50 dB). Without normalization, ResWFM reached only 17.34 dB and 0.391 in the whole gland. See [`docs/PROSTATEX.md`](docs/PROSTATEX.md) for standard deviations, the preprocessing and the study list.
 
 <p align="center">
   <img src="docs/figures/external_prostatex.png" alt="Whole-gland SSIM and PSNR on PROSTATEx, and gland enhancement against NC-T1W intensity." width="85%">

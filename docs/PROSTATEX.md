@@ -44,17 +44,20 @@ external evaluation had shown this sensitivity, and it was applied to ResWFM
 only. If you train on your own data, recompute the limits and pass them as
 `--gland_norm_lo` and `--gland_norm_hi`.
 
-## Results (n = 346, mean)
+## Results (n = 346, mean ± SD)
 
-| Method | WV PSNR | WV SSIM | WG PSNR | WG SSIM | TZ SSIM | PZ SSIM | WG MAE |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Pix2Pix | 22.37 | 0.777 | 24.27 | 0.454 | 0.432 | 0.503 | 0.051 |
-| DCE-Diff | 22.21 | 0.690 | 22.29 | 0.315 | 0.284 | 0.383 | 0.061 |
-| T1C-RFlow | 19.84 | 0.716 | 15.91 | 0.284 | 0.258 | 0.334 | 0.132 |
-| AAD-DCE | 16.76 | 0.622 | 15.47 | 0.334 | 0.332 | 0.338 | 0.162 |
-| WFM | **23.50** | 0.803 | 22.49 | 0.460 | 0.441 | 0.499 | 0.063 |
-| ResWFM, with normalization | 21.29 | **0.861** | **28.83** | **0.696** | **0.679** | **0.733** | **0.033** |
-| ResWFM, without normalization | 20.80 | 0.756 | 17.34 | 0.391 | 0.371 | 0.426 | 0.126 |
+WV = whole volume, WG = whole gland, TZ = transition zone, PZ = peripheral zone.
+PSNR is in dB; bold marks the best mean.
+
+| Method | WV PSNR | WV SSIM | WG PSNR | WG SSIM | TZ PSNR | TZ SSIM | PZ PSNR | PZ SSIM | WG MAE |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pix2Pix | 22.37 ± 1.53 | 0.777 ± 0.040 | 24.27 ± 3.44 | 0.454 ± 0.105 | 23.77 ± 3.40 | 0.432 ± 0.108 | 26.12 ± 4.06 | 0.503 ± 0.122 | 0.051 ± 0.024 |
+| DCE-Diff | 22.21 ± 1.36 | 0.690 ± 0.052 | 22.29 ± 2.89 | 0.315 ± 0.088 | 21.61 ± 2.84 | 0.284 ± 0.090 | 24.52 ± 3.25 | 0.383 ± 0.103 | 0.061 ± 0.025 |
+| T1C-RFlow | 19.84 ± 0.90 | 0.716 ± 0.047 | 15.91 ± 2.98 | 0.284 ± 0.096 | 15.07 ± 3.19 | 0.258 ± 0.105 | 18.78 ± 3.82 | 0.334 ± 0.116 | 0.132 ± 0.047 |
+| AAD-DCE | 16.76 ± 1.24 | 0.622 ± 0.091 | 15.47 ± 1.47 | 0.334 ± 0.070 | 15.26 ± 1.49 | 0.332 ± 0.074 | 15.99 ± 1.79 | 0.338 ± 0.085 | 0.162 ± 0.029 |
+| WFM | **23.50** ± 1.28 | 0.803 ± 0.035 | 22.49 ± 2.46 | 0.460 ± 0.071 | 21.87 ± 2.51 | 0.441 ± 0.077 | 24.30 ± 2.66 | 0.499 ± 0.083 | 0.063 ± 0.020 |
+| ResWFM (with normalization) | 21.29 ± 1.76 | **0.861** ± 0.027 | **28.83** ± 3.84 | **0.696** ± 0.082 | **28.37** ± 3.84 | **0.679** ± 0.085 | **30.48** ± 4.11 | **0.733** ± 0.084 | **0.033** ± 0.023 |
+| ResWFM (without normalization) | 20.80 ± 0.88 | 0.756 ± 0.053 | 17.34 ± 1.79 | 0.391 ± 0.097 | 16.57 ± 1.96 | 0.371 ± 0.103 | 19.59 ± 1.82 | 0.426 ± 0.107 | 0.126 ± 0.027 |
 
 In Skyra studies, normalization raised WG SSIM by 0.330 and WG PSNR by 12.53 dB.
 In Trio studies, WG SSIM did not change significantly and WG PSNR fell by
