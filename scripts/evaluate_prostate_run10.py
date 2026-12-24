@@ -1,6 +1,9 @@
 """
 evaluate_prostate_run10.py  —  Run 10 evaluation (matches run_10 sampler naming)
 
+NOTE: this script does NOT compute the metrics reported in the paper (it rescales
+each volume by its own maximum). Use evaluate_reswfm.py for those.
+
 Identical metrics to evaluate_prostate.py (PSNR/SSIM/MSE/MAE, --use_mask =
 non-zero foreground only), but reads the file naming produced by
 sample_wfm_prostate_run10.py:

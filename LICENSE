@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Anonymous Authors
+Copyright (c) 2026 Elif Bilge Gok, Ulas Bagci, and the ResWFM authors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -36,7 +36,3 @@ which itself builds upon cWDM / wdm-3d (Paul Friedrich et al., MIT License):
 This MIT license does NOT cover the `DWT_IDWT/` directory (the Haar
 DWT/IDWT implementation), which is separately licensed under CC BY-NC-SA
 4.0 (Adobe Inc.) — see `DWT_IDWT/LICENSE` and `THIRD_PARTY_NOTICES.md`.
-
-NOTE (TODO before public release): the "Anonymous Authors" line above is a
-placeholder for double-blind review. Replace with the real copyright holders
-once the manuscript's authorship is no longer under review.

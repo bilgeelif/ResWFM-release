@@ -66,14 +66,17 @@ HF_FREQ_GAMMA=0.5
 TZ_WEIGHT=5.0
 PZ_WEIGHT=8.0
 
-SAMPLING_STEPS="${RESWFM_SAMPLING_STEPS:-1}"
-SOLVER="${RESWFM_SOLVER:-heun}"
+# Paper setting: two Euler steps
+SAMPLING_STEPS="${RESWFM_SAMPLING_STEPS:-2}"
+SOLVER="${RESWFM_SOLVER:-euler}"
+# Gland-referenced intensity normalization at inference (True for PROSTATEx in the paper)
+GLAND_NORM="${RESWFM_GLAND_NORM:-False}"
 
 MODEL_CKPT="${CHECKPOINT_DIR}/wfm_prostate_best.pt"
 
 MODE=${1:-"train"}
 
-# channel_mult=1,2,2,4,4 (5 levels, ~50.6M params) — sized for 160x160x32
+# channel_mult=1,2,2,4,4 (5 levels, ~81.5M params) — sized for 160x160x32
 # full-FOV input (post-DWT 80x80x16). See the paper / repo README for the
 # architecture rationale.
 COMMON_ARGS="
@@ -199,15 +202,15 @@ elif [[ "$MODE" == "sample_test" ]]; then
         --devices=${GPU} \
         --sampling_steps=${SAMPLING_STEPS} \
         --solver=${SOLVER} \
+        --gland_norm=${GLAND_NORM} \
         ${COMMON_ARGS}
 
 elif [[ "$MODE" == "eval_test" ]]; then
-    echo "=== ResWFM: EVALUATION (test set, within prostate mask) ==="
-    python scripts/evaluate_prostate_run10.py \
+    echo "=== ResWFM: EVALUATION (test set, paper metrics) ==="
+    python scripts/evaluate_reswfm.py \
         --pred_dir="${RESULTS_DIR}/test" \
-        --output="${EXPERIMENT_DIR}/metrics_ce_t1.txt" \
-        --use_mask \
-        --verbose
+        --data_dir="${DATA_DIR}" \
+        --output_csv="${EXPERIMENT_DIR}/metrics_ce_t1.csv"
 
 else
     echo "Usage: bash run_reswfm.sh [sanitycheck|train|resume|sample_test|eval_test]"

@@ -8,6 +8,7 @@ same architecture as training, and the mask is threaded through the forward
 """
 
 import argparse
+import csv
 import os
 import pathlib
 import random
@@ -30,6 +31,20 @@ from guided_diffusion.wfm_prostate_run10 import WaveletFlowMatchingProstateRun10
 from train_wfm_prostate_run10 import _build_model
 
 
+def gland_scale_factor(nc, mask, lo, hi):
+    """Scale factor s = clip(g, lo, hi) / g, with g the median NC-T1W intensity
+    inside the gland (mask > 0, NC-T1W > 0). Uses NC-T1W and the mask only.
+
+    s is 1 when g already lies inside [lo, hi], or when no gland voxel exists.
+    """
+    nc, mask = nc.detach().cpu().numpy(), mask.detach().cpu().numpy()
+    gland = (mask > 0) & (nc > 0)
+    if not gland.any():
+        return float("nan"), 1.0
+    g = float(np.median(nc[gland]))
+    return g, float(np.clip(g, lo, hi) / g)
+
+
 def main():
     args = create_argparser().parse_args()
 
@@ -49,6 +64,8 @@ def main():
     logger.log(f"Model     : {args.model_path}")
     logger.log(f"Data dir  : {args.data_dir}")
     logger.log(f"Solver    : {args.solver}  steps={args.sampling_steps}")
+    if args.gland_norm:
+        logger.log(f"Gland norm: on, range [{args.gland_norm_lo}, {args.gland_norm_hi}]")
     logger.log("=" * 60)
 
     model = _build_model(args)
@@ -88,6 +105,7 @@ def main():
 
     total_time = 0.0
     all_times  = []                       # pure model-forward (sampler) time per subject
+    norm_rows  = []                       # per-subject gland normalization factors
     use_cuda   = th.cuda.is_available()
 
     for idx, batch in enumerate(tqdm(dataloader, desc="Sampling")):
@@ -102,6 +120,17 @@ def main():
 
         out_subdir = pathlib.Path(args.output_dir) / subj
         out_subdir.mkdir(parents=True, exist_ok=True)
+
+        # Gland-referenced intensity normalization (paper, Methods): the scaled
+        # NC-T1W is both the conditioning input and the residual anchor. The
+        # target, if present, is never read or scaled.
+        scale = 1.0
+        if args.gland_norm:
+            g, scale = gland_scale_factor(batch['nc_t1'], batch['mask'],
+                                          args.gland_norm_lo, args.gland_norm_hi)
+            norm_rows.append((subj, g, scale))
+            if scale != 1.0:
+                batch['nc_t1'] = (batch['nc_t1'] * scale).clamp(0.0, 1.0)
 
         # CUDA is asynchronous: synchronise before/after so we time the actual
         # kernel execution (the sampler forward pass), not just the launch.
@@ -124,14 +153,13 @@ def main():
         total_time += elapsed
         all_times.append(elapsed)
 
+        if scale != 1.0:
+            output_img = output_img / scale     # back to the original intensity scale
+
         output_np = output_img[0, 0].cpu().numpy()
 
         # Geometry from the NC_T1 template -- not a reconstructed affine from
-        # a --spacing constant, which had drifted stale (defaulted to the
-        # legacy 1.5x1.5x3.0mm ROI-crop spacing while training/data is
-        # actually 1.0x1.0x3.0mm; see prostate/data_analysis/README_files/
-        # wfm_run10_data_v2_vm_commands.md). Reading the template directly
-        # can't go stale again the same way. NC_T1 is used rather than CE_T1
+        # a spacing constant, which can go stale. NC_T1 is used rather than CE_T1
         # because CE_T1 is now optional at inference (it's the training
         # target, not a model input) while NC_T1 is always required; every
         # modality shares one grid centered on the NC-T1W acquisition, so
@@ -158,6 +186,12 @@ def main():
         if (idx + 1) % 10 == 0:
             logger.log(f"Processed {idx+1} subjects | "
                        f"avg {total_time/len(all_times):.3f}s/subject")
+
+    if args.gland_norm:
+        with open(pathlib.Path(args.output_dir) / "gland_norm_factors.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["subject", "gland_nc_median", "scale_factor"])
+            w.writerows(norm_rows)
 
     # ── Timing statistics (warm-up = first subject, excluded from the average) ──
     times  = np.asarray(all_times, dtype=np.float64)
@@ -206,8 +240,11 @@ def create_argparser():
         devices=[0],
         num_samples=-1,
         use_mask=True,            # False -> no-mask inference (null SDF + FiLM identity)
-        sampling_steps=1,
-        solver='heun',
+        sampling_steps=2,         # paper setting: two Euler steps
+        solver='euler',
+        gland_norm=False,         # gland-referenced intensity normalization of NC-T1W
+        gland_norm_lo=0.11562844477593899,  # 5th percentile of the training-set gland medians
+        gland_norm_hi=0.21510649174451826,  # 95th percentile
         sigma_max=0.5,
         film_alpha=1.0,
         num_zones=3,

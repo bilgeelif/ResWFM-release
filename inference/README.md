@@ -88,10 +88,15 @@ fails with a shape-mismatch error rather than silently producing incorrect
 output.
 
 `--sampling_steps=2 --solver=euler` is the two-step Euler configuration used
-for ResWFM's results in the manuscript. `run_reswfm.sh`'s own default is
-`--sampling_steps=1 --solver=heun`, a different, also-supported one-step
-configuration — pass the flags explicitly to reproduce the manuscript
-setting.
+in the paper, and the default of both the script and `run_reswfm.sh`.
+
+### Optional: gland-referenced intensity normalization
+
+`--gland_norm=True` rescales NC-T1W so that its median inside the gland falls
+within the training range, runs the model, and scales the prediction back. It
+uses only `NC_T1` and `mask`. The factor of each subject is written to
+`<output_dir>/gland_norm_factors.csv`. In the paper it was used for the
+PROSTATEx evaluation; see [`../docs/PROSTATEX.md`](../docs/PROSTATEX.md).
 
 ### Optional: restricting a multi-subject folder
 
@@ -113,6 +118,7 @@ Neither is required for ordinary use — omit both to run on everything
 <output_dir>/<SUBJECT_ID>/<SUBJECT_ID>_predicted_ce_t1.nii.gz
 <output_dir>/<SUBJECT_ID>/<SUBJECT_ID>_target_ce_t1.nii.gz   # only if CE_T1.nii.gz was provided
 <output_dir>/timing.txt
+<output_dir>/gland_norm_factors.csv                        # only with --gland_norm=True
 ```
 
 The predicted (and, if produced, target) volumes share the input NC_T1

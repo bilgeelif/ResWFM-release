@@ -1,4 +1,7 @@
 """
+NOTE: this script does NOT compute the metrics reported in the paper (it rescales
+each volume by its own maximum). Use evaluate_reswfm.py for those.
+
 Evaluate synthesized CE_T1 images: PSNR, SSIM, MSE, MAE.
 
 Expects output structure from sample_wfm_prostate.py:
